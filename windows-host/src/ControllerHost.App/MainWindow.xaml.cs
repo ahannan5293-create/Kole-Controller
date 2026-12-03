@@ -381,7 +381,7 @@ public partial class MainWindow : Window
     {
         var confirm = MessageBox.Show(
             this,
-            $"Allow inbound local network traffic for Wireless Xbox Controller Host on TCP {_settingsService.Current.ControlPort}, UDP {_settingsService.Current.InputPort}, and UDP {_settingsService.Current.DiscoveryPort}?\n\nThis will trigger a Windows UAC administrator prompt.",
+            $"Allow inbound local network traffic for KORE Host on TCP {_settingsService.Current.ControlPort}, UDP {_settingsService.Current.InputPort}, and UDP {_settingsService.Current.DiscoveryPort}?\n\nThis will trigger a Windows UAC administrator prompt.",
             "Explicit Firewall Permission",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -392,8 +392,8 @@ public partial class MainWindow : Window
         var iPort = _settingsService.Current.InputPort;
         var dPort = _settingsService.Current.DiscoveryPort;
         var cmd =
-            $"netsh advfirewall firewall add rule name=\"WirelessXboxHost_TCP\" dir=in action=allow protocol=TCP localport={cPort} profile=private & " +
-            $"netsh advfirewall firewall add rule name=\"WirelessXboxHost_UDP\" dir=in action=allow protocol=UDP localport={iPort},{dPort} profile=private";
+            $"netsh advfirewall firewall add rule name=\"KoreHost_TCP\" dir=in action=allow protocol=TCP localport={cPort} profile=private,public & " +
+            $"netsh advfirewall firewall add rule name=\"KoreHost_UDP\" dir=in action=allow protocol=UDP localport={iPort},{dPort} profile=private,public";
 
         try
         {

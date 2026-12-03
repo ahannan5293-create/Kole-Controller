@@ -22,8 +22,10 @@ class HomeScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: ControllerTheme.bgDeep,
-          body: SafeArea(
-            child: Padding(
+          body: Container(
+            decoration: ControllerTheme.atmosphericBackground(),
+            child: SafeArea(
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,22 +33,19 @@ class HomeScreen extends StatelessWidget {
                   // Header Bar
                   Row(
                     children: [
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'WIRELESS XBOX CONTROLLER',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.5,
-                              color: ControllerTheme.textPrimary,
-                            ),
+                          Image.asset(
+                            'assets/images/kore_logo_light.png',
+                            height: 28,
+                            fit: BoxFit.contain,
+                            semanticLabel: 'KORE',
                           ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Private Local-Network Analog XInput Host',
-                            style: TextStyle(fontSize: 12, color: ControllerTheme.textSecondary),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Private Local-Network Analog XInput Controller',
+                            style: TextStyle(fontSize: 11, color: ControllerTheme.textSecondary),
                           ),
                         ],
                       ),
@@ -163,6 +162,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
+          ),
         );
       },
     );
@@ -199,20 +199,29 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSecondary ? ControllerTheme.bgDeep : ControllerTheme.bgSurface,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+          decoration: ControllerTheme.gunmetalGlassDecoration(
+            radius: 16,
+            active: !isSecondary,
+          ).copyWith(
             border: Border.all(
               color: isSecondary
                   ? ControllerTheme.borderSubtle
-                  : const Color(0xFF323845),
+                  : ControllerTheme.borderMetallic,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,20 +229,29 @@ class _ProfileTile extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(icon, size: 28, color: ControllerTheme.accentBright),
+                  Icon(
+                    icon,
+                    size: 28,
+                    color: isSecondary
+                        ? ControllerTheme.textSecondary
+                        : ControllerTheme.accentGlow,
+                  ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: ControllerTheme.bgElevated,
-                      borderRadius: BorderRadius.circular(6),
+                      color: const Color(0xFF0D1116),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: ControllerTheme.borderSubtle),
                     ),
                     child: Text(
                       badge,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: ControllerTheme.textSecondary,
+                        color: isSecondary
+                            ? ControllerTheme.textSecondary
+                            : ControllerTheme.accentGlow,
                       ),
                     ),
                   ),

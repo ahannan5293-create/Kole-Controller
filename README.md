@@ -1,4 +1,12 @@
-# Custom Wireless Mobile Game Controller
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/kore_logo_light.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/kore_logo_dark.png">
+    <img alt="KORE" src="docs/assets/kore_logo_dark.png" width="260">
+  </picture>
+</p>
+
+# KORE — Wireless Virtual Xbox Controller
 
 A private, local-network Android-to-Windows 11 virtual Xbox 360 (`XInput`) controller system built from scratch with **Flutter** (Android) and **.NET 10 LTS WPF** (Windows 11 x64).
 

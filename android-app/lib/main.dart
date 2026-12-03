@@ -27,7 +27,7 @@ class WirelessControllerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Wireless Xbox Controller',
+      title: 'KORE',
       debugShowCheckedModeBanner: false,
       theme: ControllerTheme.build(),
       home: HomeScreen(appState: appState),

@@ -6,8 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <LangVersion>latest</LangVersion>
-    <ApplicationTitle>Wireless Xbox Controller Host</ApplicationTitle>
+    <ApplicationTitle>KORE Host</ApplicationTitle>
+    <ApplicationIcon>Assets\kore_icon.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\kore_logo_light.png" />
+    <Resource Include="Assets\kore_icon.ico" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>

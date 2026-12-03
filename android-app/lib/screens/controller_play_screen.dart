@@ -52,50 +52,53 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
 
         return Scaffold(
           backgroundColor: ControllerTheme.bgDeep,
-          body: SafeArea(
-            child: Column(
-              children: [
-                _buildTopHud(context, app, profile),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final canvasSize = constraints.biggest;
-                            return Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                // Subtle grid in edit mode
-                                if (app.editMode)
-                                  Positioned.fill(
-                                    child: CustomPaint(painter: _EditorGridPainter()),
-                                  ),
-                                // Tilt steering status badge when Mode C is active
-                                if (isDriving && profile.steeringMode == SteeringMode.tilt)
-                                  _buildTiltHudBanner(context, app),
-                                // Render enabled controls (or all in edit mode)
-                                for (final item in profile.controls)
-                                  if (_shouldRenderControl(item, profile, app.editMode))
-                                    _buildPositionedControl(item, canvasSize, app),
-                              ],
-                            );
-                          },
+          body: Container(
+            decoration: ControllerTheme.atmosphericBackground(),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  _buildTopHud(context, app, profile),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final canvasSize = constraints.biggest;
+                              return Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  // Subtle grid in edit mode
+                                  if (app.editMode)
+                                    Positioned.fill(
+                                      child: CustomPaint(painter: _EditorGridPainter()),
+                                    ),
+                                  // Tilt steering status badge when Mode C is active
+                                  if (isDriving && profile.steeringMode == SteeringMode.tilt)
+                                    _buildTiltHudBanner(context, app),
+                                  // Render enabled controls (or all in edit mode)
+                                  for (final item in profile.controls)
+                                    if (_shouldRenderControl(item, profile, app.editMode))
+                                      _buildPositionedControl(item, canvasSize, app),
+                                ],
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                      if (app.editMode)
-                        LayoutEditorPanel(
-                          profile: profile,
-                          selectedControl: selectedItem,
-                          onSelectControl: (id) => app.selectControlForEdit(id),
-                          onChanged: () => setState(() {}),
-                          onRestoreDefaults: () => app.restoreActiveProfileDefaults(),
-                          onSaveAndExit: () => app.setEditMode(false),
-                        ),
-                    ],
+                        if (app.editMode)
+                          LayoutEditorPanel(
+                            profile: profile,
+                            selectedControl: selectedItem,
+                            onSelectControl: (id) => app.selectControlForEdit(id),
+                            onChanged: () => setState(() {}),
+                            onRestoreDefaults: () => app.restoreActiveProfileDefaults(),
+                            onSaveAndExit: () => app.setEditMode(false),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -126,11 +129,17 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
     };
 
     return Container(
-      height: 44,
+      height: 46,
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: const BoxDecoration(
-        color: ControllerTheme.bgSurface,
-        border: Border(bottom: BorderSide(color: ControllerTheme.borderSubtle)),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF232931), Color(0xFF13171D)],
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(14)),
+        border: Border.all(color: ControllerTheme.borderMetallic),
       ),
       child: Row(
         children: [

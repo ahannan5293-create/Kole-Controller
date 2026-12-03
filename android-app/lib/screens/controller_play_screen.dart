@@ -431,11 +431,22 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
         );
       default:
         final mask = item.buttonMask;
+        Color? xboxFaceColor;
+        if (!app.activeProfile.isDrivingProfile) {
+          xboxFaceColor = switch (mask) {
+            XboxButtons.a => const Color(0xFF22C55E),
+            XboxButtons.b => const Color(0xFFEF4444),
+            XboxButtons.x => const Color(0xFF3B82F6),
+            XboxButtons.y => const Color(0xFFF59E0B),
+            _ => null,
+          };
+        }
         return ControllerActionButton(
           item: item,
           onDown: (pid) => eng.setPointerButtonDown(pid, mask),
           onUp: (pid) => eng.setPointerButtonUp(pid),
           onHaptic: haptic,
+          accentColor: xboxFaceColor,
         );
     }
   }

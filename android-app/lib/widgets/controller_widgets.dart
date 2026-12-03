@@ -687,6 +687,7 @@ class ControllerActionButton extends StatefulWidget {
     this.isActiveOverride = false,
     this.onOneShotFire,
     this.onHaptic,
+    this.accentColor,
   });
 
   final ControlLayoutItem item;
@@ -696,6 +697,7 @@ class ControllerActionButton extends StatefulWidget {
   final bool isActiveOverride;
   final VoidCallback? onOneShotFire;
   final VoidCallback? onHaptic;
+  final Color? accentColor;
 
   @override
   State<ControllerActionButton> createState() => _ControllerActionButtonState();
@@ -772,6 +774,27 @@ class _ControllerActionButtonState extends State<ControllerActionButton> {
     final mappedText = widget.item.buttonMask != XboxButtons.none
         ? XboxButtons.labelForMask(widget.item.buttonMask)
         : '';
+    final customAccent = widget.accentColor;
+
+    final gradientColors = customAccent != null
+        ? (pressed
+            ? [customAccent.withValues(alpha: 0.92), customAccent.withValues(alpha: 0.50)]
+            : [
+                Color.lerp(const Color(0xFF283039), customAccent, 0.16)!,
+                const Color(0xFF14181E),
+              ])
+        : (pressed
+            ? const [Color(0xFF538990), Color(0xFF2A494F)]
+            : const [Color(0xFF2A313A), Color(0xFF15191F)]);
+
+    final borderColor = customAccent != null
+        ? (pressed ? customAccent : customAccent.withValues(alpha: 0.70))
+        : (pressed ? ControllerTheme.borderActive : ControllerTheme.borderMetallic);
+
+    final glowColor = customAccent ?? ControllerTheme.accentGlow;
+    final labelColor = customAccent != null
+        ? (pressed ? Colors.white : customAccent)
+        : (pressed ? Colors.white : ControllerTheme.textPrimary);
 
     return Opacity(
       opacity: widget.item.opacity.clamp(0.15, 1.0),
@@ -786,20 +809,16 @@ class _ControllerActionButtonState extends State<ControllerActionButton> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: pressed
-                  ? const [Color(0xFF538990), Color(0xFF2A494F)]
-                  : const [Color(0xFF2A313A), Color(0xFF15191F)],
+              colors: gradientColors,
             ),
             border: Border.all(
-              color: pressed
-                  ? ControllerTheme.borderActive
-                  : ControllerTheme.borderMetallic,
+              color: borderColor,
               width: pressed ? 1.5 : 1.1,
             ),
             boxShadow: [
               if (pressed)
                 BoxShadow(
-                  color: ControllerTheme.accentGlow.withValues(alpha: 0.45),
+                  color: glowColor.withValues(alpha: 0.50),
                   blurRadius: 14,
                   spreadRadius: 1,
                 )
@@ -829,7 +848,7 @@ class _ControllerActionButtonState extends State<ControllerActionButton> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.9,
-                          color: pressed ? Colors.white : ControllerTheme.textPrimary,
+                          color: labelColor,
                         ),
                       ),
                       if (mappedText.isNotEmpty && mappedText != widget.item.label)

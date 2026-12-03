@@ -1,0 +1,3 @@
+@echo off
+echo Launching Wireless Xbox Controller Host with Administrator prompt...
+powershell -NoProfile -Command "Start-Process -FilePath '%~dp0src\ControllerHost.App\bin\Release\net10.0-windows10.0.26100.0\ControllerHost.App.exe' -Verb RunAs"

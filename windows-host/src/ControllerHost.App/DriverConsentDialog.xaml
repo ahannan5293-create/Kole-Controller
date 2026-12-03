@@ -1,0 +1,58 @@
+<Window x:Class="ControllerHost.App.DriverConsentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Explicit Driver Installation Consent"
+        Width="560"
+        Height="410"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#0E1014"
+        Foreground="#F2F4F8">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText"
+                   FontSize="17"
+                   FontWeight="Bold"
+                   Margin="0,0,0,12" />
+
+        <StackPanel Grid.Row="1">
+            <Border Background="#151820" BorderBrush="#282D38" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="WHAT WILL BE INSTALLED" FontSize="11" FontWeight="Bold" Foreground="#9AA3B2" Margin="0,0,0,4" />
+                    <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontSize="13" LineHeight="19" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="#1A1512" BorderBrush="#52402A" BorderThickness="1" CornerRadius="8" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="SIGNING, PRIVILEGES &amp; SECURITY DISCLOSURE" FontSize="11" FontWeight="Bold" Foreground="#F5C15C" Margin="0,0,0,4" />
+                    <TextBlock x:Name="DisclosureText" TextWrapping="Wrap" FontSize="12.5" LineHeight="18" Foreground="#E6DCC8" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <CheckBox x:Name="ConsentCheckBox"
+                  Grid.Row="2"
+                  Margin="0,14,0,14"
+                  Foreground="#F2F4F8"
+                  Content="I explicitly consent to installing this driver and authorizing Windows UAC elevation."
+                  Checked="OnConsentChanged"
+                  Unchecked="OnConsentChanged" />
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Width="100" Margin="0,0,10,0" Click="OnCancelClick" />
+            <Button x:Name="InstallButton"
+                    Style="{StaticResource PrimaryButton}"
+                    Content="Authorize &amp; Install"
+                    Width="160"
+                    IsEnabled="False"
+                    Click="OnInstallClick" />
+        </StackPanel>
+    </Grid>
+</Window>

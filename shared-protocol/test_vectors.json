@@ -1,0 +1,55 @@
+{
+  "protocolVersion": 1,
+  "magicHex": "5743",
+  "packetSizeBytes": 48,
+  "vectors": [
+    {
+      "name": "neutral_heartbeat",
+      "sessionKeyBase64": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "packetType": 2,
+      "sessionId": 1001,
+      "sequence": 1,
+      "timestampUs": 500000,
+      "leftStickX": 0,
+      "leftStickY": 0,
+      "rightStickX": 0,
+      "rightStickY": 0,
+      "leftTrigger": 0,
+      "rightTrigger": 0,
+      "buttons": 0,
+      "profileIdCode": 1
+    },
+    {
+      "name": "forza_full_throttle_half_left_steer_a_pressed",
+      "sessionKeyBase64": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "packetType": 1,
+      "sessionId": 1001,
+      "sequence": 42,
+      "timestampUs": 12345678,
+      "leftStickX": -16384,
+      "leftStickY": 0,
+      "rightStickX": 8192,
+      "rightStickY": 0,
+      "leftTrigger": 0,
+      "rightTrigger": 255,
+      "buttons": 4096,
+      "profileIdCode": 1
+    },
+    {
+      "name": "simultaneous_throttle_and_brake_rocket_league",
+      "sessionKeyBase64": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "packetType": 1,
+      "sessionId": 1001,
+      "sequence": 99,
+      "timestampUs": 99999999,
+      "leftStickX": 32767,
+      "leftStickY": -32768,
+      "rightStickX": -10000,
+      "rightStickY": 10000,
+      "leftTrigger": 128,
+      "rightTrigger": 200,
+      "buttons": 24832,
+      "profileIdCode": 3
+    }
+  ]
+}

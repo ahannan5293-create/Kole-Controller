@@ -248,6 +248,7 @@ class LayoutEditorPanel extends StatelessWidget {
                           },
                         ),
                       if (item.kind == ControlKind.steeringSlider ||
+                          item.kind == ControlKind.steeringWheel ||
                           item.kind == ControlKind.leftJoystick ||
                           item.kind == ControlKind.rightJoystick ||
                           item.kind == ControlKind.cameraSliderH ||

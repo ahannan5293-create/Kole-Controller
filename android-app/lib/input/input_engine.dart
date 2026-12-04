@@ -6,6 +6,7 @@ import 'input_math.dart';
 enum SteeringMode {
   slider('slider', 'Touch Slider'),
   joystick('joystick', 'Analog Stick'),
+  wheel('wheel', 'Wheel'),
   tilt('tilt', 'Motion Tilt');
 
   const SteeringMode(this.id, this.label);
@@ -29,6 +30,7 @@ class InputStateManager {
 
   // Steering inputs per mode (only active mode drives LX unless joystick Y is active)
   double _steerSliderX = 0.0;
+  double _wheelX = 0.0;
   double _joystickX = 0.0;
   double _joystickY = 0.0;
   double _tiltRawAngleRad = 0.0;
@@ -86,6 +88,11 @@ class InputStateManager {
 
   void setSteeringSlider(double value) {
     _steerSliderX = value.clamp(-1.0, 1.0);
+    _emit();
+  }
+
+  void setSteeringWheel(double value) {
+    _wheelX = value.clamp(-1.0, 1.0);
     _emit();
   }
 
@@ -218,6 +225,9 @@ class InputStateManager {
       case SteeringMode.joystick:
         lx = _joystickX;
         ly = _joystickY;
+      case SteeringMode.wheel:
+        lx = _wheelX;
+        ly = 0.0;
       case SteeringMode.tilt:
         lx = tiltEnabled ? _tiltSmoothedX : 0.0;
         ly = 0.0;

@@ -983,3 +983,236 @@ class _VirtualDpadWidgetState extends State<VirtualDpadWidget> {
     );
   }
 }
+
+/// Interactive touchscreen racing steering wheel with continuous rotational tracking,
+/// gunmetal brushed spokes, glowing 12-o'clock marker, and spring-to-center return.
+class VirtualSteeringWheel extends StatefulWidget {
+  const VirtualSteeringWheel({
+    super.key,
+    required this.item,
+    required this.onChanged,
+  });
+
+  final ControlLayoutItem item;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<VirtualSteeringWheel> createState() => _VirtualSteeringWheelState();
+}
+
+class _VirtualSteeringWheelState extends State<VirtualSteeringWheel> {
+  static const double _maxAngleRad = math.pi * 0.75; // +-135 deg lock-to-lock
+
+  int? _activePointer;
+  double _lastPointerAngle = 0.0;
+  double _rawAngleRad = 0.0;
+  double _value = 0.0;
+
+  double _pointerAngle(Offset localPos, Size size) {
+    final center = Offset(size.width * 0.5, size.height * 0.5);
+    return math.atan2(localPos.dy - center.dy, localPos.dx - center.dx);
+  }
+
+  void _emitFromAngle() {
+    final rawNorm = (_rawAngleRad / _maxAngleRad).clamp(-1.0, 1.0);
+    var mapped = InputMath.shapeSignedAxis(
+      rawNorm,
+      deadzone: widget.item.deadzone,
+      sensitivity: widget.item.sensitivity,
+      exponent: widget.item.responseExponent,
+    );
+    if (widget.item.invert) mapped = -mapped;
+    if ((mapped - _value).abs() > 0.002) {
+      _value = mapped;
+      widget.onChanged(mapped);
+    }
+    setState(() {});
+  }
+
+  void _release() {
+    _activePointer = null;
+    if (widget.item.springToCenter) {
+      _rawAngleRad = 0.0;
+      if (_value != 0.0) {
+        _value = 0.0;
+        widget.onChanged(0.0);
+      }
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = _activePointer != null;
+    final pct = (_value * 100).round();
+
+    return Opacity(
+      opacity: widget.item.opacity.clamp(0.15, 1.0),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.biggest;
+          final diameter = math.min(size.width, size.height);
+          return Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (e) {
+              if (_activePointer != null) return;
+              _activePointer = e.pointer;
+              _lastPointerAngle = _pointerAngle(e.localPosition, size);
+              setState(() {});
+            },
+            onPointerMove: (e) {
+              if (e.pointer != _activePointer) return;
+              final nextAngle = _pointerAngle(e.localPosition, size);
+              var delta = nextAngle - _lastPointerAngle;
+              while (delta > math.pi) {
+                delta -= 2 * math.pi;
+              }
+              while (delta < -math.pi) {
+                delta += 2 * math.pi;
+              }
+              _lastPointerAngle = nextAngle;
+              _rawAngleRad = (_rawAngleRad + delta).clamp(-_maxAngleRad, _maxAngleRad);
+              _emitFromAngle();
+            },
+            onPointerUp: (e) {
+              if (e.pointer == _activePointer) _release();
+            },
+            onPointerCancel: (e) {
+              if (e.pointer == _activePointer) _release();
+            },
+            child: Center(
+              child: SizedBox(
+                width: diameter,
+                height: diameter,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Transform.rotate(
+                      angle: _rawAngleRad,
+                      child: CustomPaint(
+                        size: Size(diameter, diameter),
+                        painter: _SteeringWheelPainter(active: active),
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${pct >= 0 ? '+' : ''}$pct%',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: active
+                                ? ControllerTheme.accentGlow
+                                : ControllerTheme.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          widget.item.label,
+                          style: const TextStyle(
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.0,
+                            color: ControllerTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SteeringWheelPainter extends CustomPainter {
+  const _SteeringWheelPainter({required this.active});
+  final bool active;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.5, size.height * 0.5);
+    final radius = (math.min(size.width, size.height) * 0.5) - 6;
+    final rimWidth = math.max(12.0, radius * 0.22);
+
+    if (active) {
+      final glowPaint = Paint()
+        ..color = ControllerTheme.accentGlow.withValues(alpha: 0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = rimWidth + 8
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas.drawCircle(center, radius - rimWidth * 0.5, glowPaint);
+    }
+
+    final spokePaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF4C5764), Color(0xFF20262E)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
+      ..strokeWidth = rimWidth * 0.72
+      ..strokeCap = StrokeCap.round;
+
+    final innerR = radius * 0.34;
+    final outerR = radius - rimWidth * 0.5;
+    for (final angle in [0.0, math.pi, math.pi * 0.5]) {
+      final p1 = Offset(center.dx + math.cos(angle) * innerR, center.dy + math.sin(angle) * innerR);
+      final p2 = Offset(center.dx + math.cos(angle) * outerR, center.dy + math.sin(angle) * outerR);
+      canvas.drawLine(p1, p2, spokePaint);
+    }
+
+    final rimRect = Rect.fromCircle(center: center, radius: outerR);
+    final rimPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF39424D), Color(0xFF15191F), Color(0xFF2C343E)],
+      ).createShader(rimRect)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = rimWidth;
+    canvas.drawCircle(center, outerR, rimPaint);
+
+    final edgePaint = Paint()
+      ..color = active ? ControllerTheme.borderActive : ControllerTheme.borderMetallic
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    canvas.drawCircle(center, outerR + rimWidth * 0.5, edgePaint);
+    canvas.drawCircle(center, outerR - rimWidth * 0.5, edgePaint);
+
+    final markerPaint = Paint()
+      ..color = ControllerTheme.accentGlow
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = rimWidth * 0.85
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: outerR),
+      -math.pi * 0.5 - 0.10,
+      0.20,
+      false,
+      markerPaint,
+    );
+
+    final hubR = radius * 0.36;
+    final hubPaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF2F3742), Color(0xFF12161B)],
+      ).createShader(Rect.fromCircle(center: center, radius: hubR));
+    canvas.drawCircle(center, hubR, hubPaint);
+    canvas.drawCircle(
+      center,
+      hubR,
+      Paint()
+        ..color = active ? ControllerTheme.borderActive : ControllerTheme.borderMetallic
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SteeringWheelPainter oldDelegate) =>
+      oldDelegate.active != active;
+}

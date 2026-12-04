@@ -6,6 +6,7 @@ enum ControlKind {
   throttleBar,
   brakeBar,
   steeringSlider,
+  steeringWheel,
   leftJoystick,
   rightJoystick,
   cameraSliderH,
@@ -371,6 +372,20 @@ class ControllerProfileConfig {
           responseExponent: 1.15,
           horizontalDominant: true,
         ),
+        // Left side alternative: Touchscreen Steering Wheel (Mode C)
+        ControlLayoutItem(
+          id: 'steer_wheel',
+          kind: ControlKind.steeringWheel,
+          label: 'WHEEL',
+          x: 0.20,
+          y: 0.65,
+          width: 0.25,
+          height: 0.46,
+          opacity: 0.94,
+          deadzone: 0.03,
+          sensitivity: 1.0,
+          springToCenter: true,
+        ),
         // Top-Center: Camera Horizontal Slider (RS X)
         ControlLayoutItem(
           id: 'camera_h',
@@ -665,6 +680,7 @@ class ControllerProfileConfig {
     (kind: ControlKind.throttleBar, label: 'THROTTLE'),
     (kind: ControlKind.brakeBar, label: 'BRAKE'),
     (kind: ControlKind.steeringSlider, label: 'STEERING'),
+    (kind: ControlKind.steeringWheel, label: 'WHEEL'),
     (kind: ControlKind.cameraSliderH, label: 'CAMERA'),
     (kind: ControlKind.shiftUpButton, label: 'SHIFT +'),
     (kind: ControlKind.shiftDownButton, label: 'SHIFT -'),
@@ -696,6 +712,8 @@ class ControllerProfileConfig {
           id: uid, kind: kind, label: 'RT', x: x, y: y, width: 0.10, height: 0.34),
       ControlKind.steeringSlider => ControlLayoutItem(
           id: uid, kind: kind, label: 'STEERING', x: x, y: y, width: 0.34, height: 0.20, vertical: false),
+      ControlKind.steeringWheel => ControlLayoutItem(
+          id: uid, kind: kind, label: 'WHEEL', x: x, y: y, width: 0.25, height: 0.46),
       ControlKind.cameraSliderH => ControlLayoutItem(
           id: uid, kind: kind, label: 'CAMERA', x: x, y: y, width: 0.28, height: 0.15, vertical: false),
       ControlKind.cameraSliderV => ControlLayoutItem(

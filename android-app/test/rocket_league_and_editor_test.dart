@@ -68,6 +68,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('STEER STICK'), findsOneWidget);
 
+    // Switch steering mode live to Steering Wheel and turn clockwise
+    await tester.tap(find.text('Wheel'));
+    await tester.pumpAndSettle();
+    expect(find.text('WHEEL'), findsOneWidget);
+    final wheelRect = tester.getRect(find.text('WHEEL'));
+    final g = await tester.startGesture(Offset(wheelRect.center.dx, wheelRect.center.dy - 48));
+    await g.moveBy(const Offset(45, 45));
+    await tester.pump();
+    expect(state.inputEngine.buildSnapshot().leftStickX, greaterThan(0.1));
+    await g.up();
+    await tester.pump();
+    expect(state.inputEngine.buildSnapshot().leftStickX, closeTo(0.0, 0.01));
+
     // Toggle Layout Editor and verify Reset & Preview buttons appear
     await tester.tap(find.byTooltip('Edit Layout'));
     await tester.pumpAndSettle();

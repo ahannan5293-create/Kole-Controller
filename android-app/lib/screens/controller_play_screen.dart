@@ -157,6 +157,9 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
       if (item.kind == ControlKind.leftJoystick && profile.steeringMode != SteeringMode.joystick) {
         return false;
       }
+      if (item.kind == ControlKind.steeringWheel && profile.steeringMode != SteeringMode.wheel) {
+        return false;
+      }
     }
     return true;
   }
@@ -224,7 +227,19 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
                   .toList(),
               selected: {profile.steeringMode},
               onSelectionChanged: (set) {
-                if (set.isNotEmpty) app.setSteeringMode(set.first);
+                if (set.isNotEmpty) {
+                  final next = set.first;
+                  if (next == SteeringMode.wheel &&
+                      !profile.controls.any((c) => c.kind == ControlKind.steeringWheel)) {
+                    profile.controls.add(ControllerProfileConfig.createTemplate(
+                      ControlKind.steeringWheel,
+                      id: 'steer_wheel',
+                      x: 0.20,
+                      y: 0.65,
+                    ));
+                  }
+                  app.setSteeringMode(next);
+                }
               },
             ),
           if (profile.isDrivingProfile && profile.steeringMode == SteeringMode.tilt) ...[
@@ -422,6 +437,11 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
         return CenteredAnalogSlider(
           item: item,
           onChanged: eng.setSteeringSlider,
+        );
+      case ControlKind.steeringWheel:
+        return VirtualSteeringWheel(
+          item: item,
+          onChanged: eng.setSteeringWheel,
         );
       case ControlKind.cameraSliderH:
         return CenteredAnalogSlider(

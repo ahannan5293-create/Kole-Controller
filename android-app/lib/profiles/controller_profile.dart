@@ -649,4 +649,97 @@ class ControllerProfileConfig {
       ],
     );
   }
+
+  static const List<({ControlKind kind, String label})> paletteControls = [
+    (kind: ControlKind.faceA, label: 'A'),
+    (kind: ControlKind.faceB, label: 'B'),
+    (kind: ControlKind.faceX, label: 'X'),
+    (kind: ControlKind.faceY, label: 'Y'),
+    (kind: ControlKind.bumperLb, label: 'LB'),
+    (kind: ControlKind.bumperRb, label: 'RB'),
+    (kind: ControlKind.triggerLt, label: 'LT'),
+    (kind: ControlKind.triggerRt, label: 'RT'),
+    (kind: ControlKind.leftJoystick, label: 'L STICK'),
+    (kind: ControlKind.rightJoystick, label: 'R STICK'),
+    (kind: ControlKind.dpad, label: 'D-PAD'),
+    (kind: ControlKind.throttleBar, label: 'THROTTLE'),
+    (kind: ControlKind.brakeBar, label: 'BRAKE'),
+    (kind: ControlKind.steeringSlider, label: 'STEERING'),
+    (kind: ControlKind.cameraSliderH, label: 'CAMERA'),
+    (kind: ControlKind.shiftUpButton, label: 'SHIFT +'),
+    (kind: ControlKind.shiftDownButton, label: 'SHIFT -'),
+    (kind: ControlKind.reverseButton, label: 'REV'),
+    (kind: ControlKind.handbrakeButton, label: 'HB'),
+    (kind: ControlKind.hornButton, label: 'HORN'),
+    (kind: ControlKind.buttonStart, label: 'MENU'),
+    (kind: ControlKind.buttonView, label: 'VIEW'),
+    (kind: ControlKind.stickClickLs, label: 'L3'),
+    (kind: ControlKind.stickClickRs, label: 'R3'),
+    (kind: ControlKind.customButton, label: 'BTN'),
+  ];
+
+  static ControlLayoutItem createTemplate(
+    ControlKind kind, {
+    double x = 0.5,
+    double y = 0.5,
+    String? id,
+  }) {
+    final uid = id ?? '${kind.name}_${DateTime.now().microsecondsSinceEpoch}';
+    return switch (kind) {
+      ControlKind.throttleBar => ControlLayoutItem(
+          id: uid, kind: kind, label: 'THROTTLE', x: x, y: y, width: 0.11, height: 0.56),
+      ControlKind.brakeBar => ControlLayoutItem(
+          id: uid, kind: kind, label: 'BRAKE', x: x, y: y, width: 0.10, height: 0.48),
+      ControlKind.triggerLt => ControlLayoutItem(
+          id: uid, kind: kind, label: 'LT', x: x, y: y, width: 0.10, height: 0.34),
+      ControlKind.triggerRt => ControlLayoutItem(
+          id: uid, kind: kind, label: 'RT', x: x, y: y, width: 0.10, height: 0.34),
+      ControlKind.steeringSlider => ControlLayoutItem(
+          id: uid, kind: kind, label: 'STEERING', x: x, y: y, width: 0.34, height: 0.20, vertical: false),
+      ControlKind.cameraSliderH => ControlLayoutItem(
+          id: uid, kind: kind, label: 'CAMERA', x: x, y: y, width: 0.28, height: 0.15, vertical: false),
+      ControlKind.cameraSliderV => ControlLayoutItem(
+          id: uid, kind: kind, label: 'CAM Y', x: x, y: y, width: 0.10, height: 0.34, vertical: true),
+      ControlKind.leftJoystick => ControlLayoutItem(
+          id: uid, kind: kind, label: 'L STICK', x: x, y: y, width: 0.18, height: 0.34, deadzone: 0.08),
+      ControlKind.rightJoystick => ControlLayoutItem(
+          id: uid, kind: kind, label: 'R STICK', x: x, y: y, width: 0.18, height: 0.34, deadzone: 0.08),
+      ControlKind.dpad => ControlLayoutItem(
+          id: uid, kind: kind, label: 'D-PAD', x: x, y: y, width: 0.16, height: 0.28),
+      ControlKind.faceA => ControlLayoutItem(
+          id: uid, kind: kind, label: 'A', x: x, y: y, width: 0.08, height: 0.14, buttonMask: XboxButtons.a),
+      ControlKind.faceB => ControlLayoutItem(
+          id: uid, kind: kind, label: 'B', x: x, y: y, width: 0.08, height: 0.14, buttonMask: XboxButtons.b),
+      ControlKind.faceX => ControlLayoutItem(
+          id: uid, kind: kind, label: 'X', x: x, y: y, width: 0.08, height: 0.14, buttonMask: XboxButtons.x),
+      ControlKind.faceY => ControlLayoutItem(
+          id: uid, kind: kind, label: 'Y', x: x, y: y, width: 0.08, height: 0.14, buttonMask: XboxButtons.y),
+      ControlKind.bumperLb => ControlLayoutItem(
+          id: uid, kind: kind, label: 'LB', x: x, y: y, width: 0.10, height: 0.12, buttonMask: XboxButtons.leftShoulder),
+      ControlKind.bumperRb => ControlLayoutItem(
+          id: uid, kind: kind, label: 'RB', x: x, y: y, width: 0.10, height: 0.12, buttonMask: XboxButtons.rightShoulder),
+      ControlKind.shiftUpButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'SHIFT +', x: x, y: y, width: 0.10, height: 0.14, buttonMask: XboxButtons.b),
+      ControlKind.shiftDownButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'SHIFT -', x: x, y: y, width: 0.10, height: 0.14, buttonMask: XboxButtons.x),
+      ControlKind.reverseButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'REV', x: x, y: y, width: 0.09, height: 0.14, buttonMask: XboxButtons.x),
+      ControlKind.handbrakeButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'HB', x: x, y: y, width: 0.09, height: 0.14, buttonMask: XboxButtons.a),
+      ControlKind.hornButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'HORN', x: x, y: y, width: 0.08, height: 0.12, buttonMask: XboxButtons.leftThumb),
+      ControlKind.cameraResetButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'CAM RST', x: x, y: y, width: 0.09, height: 0.12, buttonMask: XboxButtons.y),
+      ControlKind.buttonStart => ControlLayoutItem(
+          id: uid, kind: kind, label: 'MENU', x: x, y: y, width: 0.08, height: 0.11, buttonMask: XboxButtons.start),
+      ControlKind.buttonView => ControlLayoutItem(
+          id: uid, kind: kind, label: 'VIEW', x: x, y: y, width: 0.08, height: 0.11, buttonMask: XboxButtons.back),
+      ControlKind.stickClickLs => ControlLayoutItem(
+          id: uid, kind: kind, label: 'L3', x: x, y: y, width: 0.08, height: 0.12, buttonMask: XboxButtons.leftThumb),
+      ControlKind.stickClickRs => ControlLayoutItem(
+          id: uid, kind: kind, label: 'R3', x: x, y: y, width: 0.08, height: 0.12, buttonMask: XboxButtons.rightThumb),
+      ControlKind.customButton => ControlLayoutItem(
+          id: uid, kind: kind, label: 'BTN', x: x, y: y, width: 0.09, height: 0.14, buttonMask: XboxButtons.a),
+    };
+  }
 }

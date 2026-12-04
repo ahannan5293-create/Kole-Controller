@@ -21,6 +21,7 @@ class ControllerPlayScreen extends StatefulWidget {
 }
 
 class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
+  final GlobalKey _canvasKey = GlobalKey();
   Timer? _hudRefreshTimer;
 
   @override
@@ -62,25 +63,63 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final canvasSize = constraints.biggest;
-                              return Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  // Subtle grid in edit mode
-                                  if (app.editMode)
-                                    Positioned.fill(
-                                      child: CustomPaint(painter: _EditorGridPainter()),
-                                    ),
-                                  // Tilt steering status badge when Mode C is active
-                                  if (isDriving && profile.steeringMode == SteeringMode.tilt)
-                                    _buildTiltHudBanner(context, app),
-                                  // Render enabled controls (or all in edit mode)
-                                  for (final item in profile.controls)
-                                    if (_shouldRenderControl(item, profile, app.editMode))
-                                      _buildPositionedControl(item, canvasSize, app),
-                                ],
+                          child: DragTarget<ControlKind>(
+                            onAcceptWithDetails: (details) {
+                              final box = _canvasKey.currentContext?.findRenderObject() as RenderBox?;
+                              if (box != null && box.hasSize) {
+                                final local = box.globalToLocal(details.offset);
+                                final nx = ((local.dx + 28) / box.size.width).clamp(0.06, 0.94);
+                                final ny = ((local.dy + 16) / box.size.height).clamp(0.08, 0.92);
+                                app.addControlToActiveProfile(details.data, x: nx, y: ny);
+                              } else {
+                                app.addControlToActiveProfile(details.data);
+                              }
+                            },
+                            builder: (context, candidateData, _) {
+                              final isHovering = candidateData.isNotEmpty;
+                              return LayoutBuilder(
+                                key: _canvasKey,
+                                builder: (context, constraints) {
+                                  final canvasSize = constraints.biggest;
+                                  return Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      // Subtle grid in edit mode
+                                      if (app.editMode)
+                                        Positioned.fill(
+                                          child: Container(
+                                            decoration: isHovering
+                                                ? BoxDecoration(
+                                                    border: Border.all(
+                                                      color: ControllerTheme.accentGlow,
+                                                      width: 2,
+                                                    ),
+                                                  )
+                                                : null,
+                                            child: CustomPaint(painter: _EditorGridPainter()),
+                                          ),
+                                        ),
+                                      if (app.editMode && profile.controls.isEmpty)
+                                        const Center(
+                                          child: Text(
+                                            'Blank Canvas\nDrag buttons from the palette to build your controller',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              color: ControllerTheme.textSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                      // Tilt steering status badge when Mode C is active
+                                      if (isDriving && profile.steeringMode == SteeringMode.tilt)
+                                        _buildTiltHudBanner(context, app),
+                                      // Render enabled controls (or all in edit mode)
+                                      for (final item in profile.controls)
+                                        if (_shouldRenderControl(item, profile, app.editMode))
+                                          _buildPositionedControl(item, canvasSize, app),
+                                    ],
+                                  );
+                                },
                               );
                             },
                           ),
@@ -93,6 +132,9 @@ class _ControllerPlayScreenState extends State<ControllerPlayScreen> {
                             onChanged: () => setState(() {}),
                             onRestoreDefaults: () => app.restoreActiveProfileDefaults(),
                             onSaveAndExit: () => app.setEditMode(false),
+                            onAddControl: (kind) => app.addControlToActiveProfile(kind),
+                            onDeleteControl: (id) => app.removeControlFromActiveProfile(id),
+                            onClearCanvas: () => app.clearActiveProfileControls(),
                           ),
                       ],
                     ),

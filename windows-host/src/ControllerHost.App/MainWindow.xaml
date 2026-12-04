@@ -425,5 +425,41 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
+
+        <!-- KORE Startup Logo Intro Overlay -->
+        <Grid x:Name="StartupSplashOverlay"
+              Grid.ColumnSpan="2"
+              IsHitTestVisible="False"
+              Panel.ZIndex="99">
+            <Grid.Background>
+                <RadialGradientBrush Center="0.5,0.48" RadiusX="0.7" RadiusY="0.7">
+                    <GradientStop Color="#102227" Offset="0" />
+                    <GradientStop Color="#06080A" Offset="0.7" />
+                    <GradientStop Color="#040506" Offset="1" />
+                </RadialGradientBrush>
+            </Grid.Background>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <StackPanel.RenderTransform>
+                    <ScaleTransform x:Name="SplashLogoScale" ScaleX="0.88" ScaleY="0.88" />
+                </StackPanel.RenderTransform>
+                <Image x:Name="SplashLogoImage"
+                       Source="Assets/kore_logo_light.png"
+                       Width="250"
+                       Opacity="0"
+                       Stretch="Uniform">
+                    <Image.Effect>
+                        <DropShadowEffect Color="#63DCE3" ShadowDepth="0" BlurRadius="28" Opacity="0.45" />
+                    </Image.Effect>
+                </Image>
+                <TextBlock x:Name="SplashSubtitle"
+                           Text="VIRTUAL XINPUT HOST"
+                           HorizontalAlignment="Center"
+                           Margin="0,12,0,0"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="#82DCE2"
+                           Opacity="0" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

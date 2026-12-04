@@ -15,6 +15,9 @@ class LayoutEditorPanel extends StatelessWidget {
     required this.onChanged,
     required this.onRestoreDefaults,
     required this.onSaveAndExit,
+    this.onAddControl,
+    this.onDeleteControl,
+    this.onClearCanvas,
   });
 
   final ControllerProfileConfig profile;
@@ -23,6 +26,9 @@ class LayoutEditorPanel extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onRestoreDefaults;
   final VoidCallback onSaveAndExit;
+  final ValueChanged<ControlKind>? onAddControl;
+  final ValueChanged<String>? onDeleteControl;
+  final VoidCallback? onClearCanvas;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +61,7 @@ class LayoutEditorPanel extends StatelessWidget {
                 TextButton(
                   onPressed: onRestoreDefaults,
                   style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -77,6 +83,95 @@ class LayoutEditorPanel extends StatelessWidget {
             ),
           ),
           const Divider(height: 1),
+          // Drag-and-drop button palette
+          if (onAddControl != null) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'DRAG TO CANVAS',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: ControllerTheme.accentGlow,
+                      ),
+                    ),
+                  ),
+                  if (onClearCanvas != null)
+                    GestureDetector(
+                      onTap: onClearCanvas,
+                      child: const Text(
+                        'Blank Canvas',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: ControllerTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                scrollDirection: Axis.horizontal,
+                itemCount: ControllerProfileConfig.paletteControls.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 6),
+                itemBuilder: (context, idx) {
+                  final entry = ControllerProfileConfig.paletteControls[idx];
+                  final chip = Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1F262F),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: ControllerTheme.borderMetallic),
+                    ),
+                    child: Text(
+                      '+ ${entry.label}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: ControllerTheme.textPrimary,
+                      ),
+                    ),
+                  );
+                  return Draggable<ControlKind>(
+                    data: entry.kind,
+                    feedback: Material(
+                      color: Colors.transparent,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: ControllerTheme.accentGlow.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          entry.label,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: ControllerTheme.bgDeep,
+                          ),
+                        ),
+                      ),
+                    ),
+                    childWhenDragging: Opacity(opacity: 0.4, child: chip),
+                    child: GestureDetector(
+                      onTap: () => onAddControl!(entry.kind),
+                      child: chip,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const Divider(height: 1),
+          ],
           // Control selector strip (so disabled controls can be re-enabled)
           SizedBox(
             height: 44,
@@ -266,6 +361,18 @@ class LayoutEditorPanel extends StatelessWidget {
                               onChanged();
                             }
                           },
+                        ),
+                      ],
+                      if (onDeleteControl != null) ...[
+                        const SizedBox(height: 14),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: ControllerTheme.statusErr,
+                            side: const BorderSide(color: ControllerTheme.statusErr),
+                          ),
+                          onPressed: () => onDeleteControl!(item.id),
+                          icon: const Icon(Icons.delete_outline, size: 16),
+                          label: const Text('Remove Control', style: TextStyle(fontSize: 12)),
                         ),
                       ],
                     ],

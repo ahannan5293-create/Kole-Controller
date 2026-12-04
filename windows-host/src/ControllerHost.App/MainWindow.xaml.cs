@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using ControllerHost.App.Services;
@@ -56,6 +57,7 @@ public partial class MainWindow : Window
 
         _isInitializing = false;
         RefreshLiveTelemetry();
+        Loaded += (_, _) => PlayStartupLogoAnimation();
 
         // Auto-attempt virtual controller creation asynchronously off the WPF STA thread
         var probe = _gamepadManager.ProbeSelectedBackend();
@@ -68,6 +70,26 @@ public partial class MainWindow : Window
                 Dispatcher.InvokeAsync(RefreshLiveTelemetry);
             });
         }
+    }
+
+    private void PlayStartupLogoAnimation()
+    {
+        var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(380)) { EasingFunction = easeOut };
+        var scaleIn = new DoubleAnimation(0.88, 1.0, TimeSpan.FromMilliseconds(440)) { EasingFunction = easeOut };
+
+        SplashLogoImage.BeginAnimation(OpacityProperty, fadeIn);
+        SplashSubtitle.BeginAnimation(OpacityProperty, fadeIn);
+        SplashLogoScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleIn);
+        SplashLogoScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleIn);
+
+        var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(320))
+        {
+            BeginTime = TimeSpan.FromMilliseconds(720),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+        fadeOut.Completed += (_, _) => StartupSplashOverlay.Visibility = Visibility.Collapsed;
+        StartupSplashOverlay.BeginAnimation(OpacityProperty, fadeOut);
     }
 
     private void BuildTesterButtonGrid()

@@ -120,6 +120,34 @@ class ControllerAppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void addControlToActiveProfile(ControlKind kind, {double x = 0.5, double y = 0.5}) {
+    final created = ControllerProfileConfig.createTemplate(
+      kind,
+      x: x.clamp(0.06, 0.94),
+      y: y.clamp(0.08, 0.92),
+    );
+    activeProfile.controls.add(created);
+    selectedControlId = created.id;
+    storage.saveProfile(activeProfile);
+    notifyListeners();
+  }
+
+  void removeControlFromActiveProfile(String id) {
+    activeProfile.controls.removeWhere((c) => c.id == id);
+    if (selectedControlId == id) {
+      selectedControlId = null;
+    }
+    storage.saveProfile(activeProfile);
+    notifyListeners();
+  }
+
+  Future<void> clearActiveProfileControls() async {
+    activeProfile.controls.clear();
+    selectedControlId = null;
+    await storage.saveProfile(activeProfile);
+    notifyListeners();
+  }
+
   void _syncInputEngineToActiveProfile() {
     final profile = activeProfile;
     inputEngine.steeringMode = profile.steeringMode;
